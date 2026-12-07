@@ -53,7 +53,7 @@ jobs:
         with:
           configurationFile: renovate.config.js
           token: ${{ steps.get_token.outputs.token }}
-          renovate-version: 45.6.1
+          renovate-version: 45.17.1
         env:
           RENOVATE_CACHE_DIR: /tmp/renovate/cache
           RENOVATE_GHCR_USERNAME: ${{ vars.RENOVATE_GHCR_USERNAME }}
