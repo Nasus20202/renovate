@@ -1,12 +1,9 @@
 name: Validate Renovate config
 
 on:
+  # Runs on every pull request: `validate` is a required check on main, and a required check that
+  # is skipped by a paths filter never reports, which blocks the merge (and Renovate's automerge).
   pull_request:
-    paths:
-      - default.json
-      - renovate.json
-      - renovate.config.js
-      - .github/workflows/**
   workflow_dispatch:
 
 permissions:
