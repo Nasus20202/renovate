@@ -4,7 +4,7 @@
 import githubAppJwt from 'universal-github-app-jwt';
 
 interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
 }
 
@@ -51,10 +51,18 @@ export default {
       },
     );
 
-    await github(`/repos/${env.REPO}/actions/workflows/${env.WORKFLOW}/dispatches`, token, {
-      method: 'POST',
-      body: { ref: env.REF },
-    });
-    console.log(`Dispatched ${env.WORKFLOW} on ${env.REPO}@${env.REF}`);
+    try {
+      await github(`/repos/${env.REPO}/actions/workflows/${env.WORKFLOW}/dispatches`, token, {
+        method: 'POST',
+        body: { ref: env.REF },
+      });
+      console.log(`Dispatched ${env.WORKFLOW} on ${env.REPO}@${env.REF}`);
+    } finally {
+      // Installation tokens live for an hour; revoke this one as soon as it has been used. A failed
+      // revoke only logs, so it neither hides a dispatch error nor fails a dispatch that worked.
+      await github('/installation/token', token, { method: 'DELETE' }).catch((error: unknown) =>
+        console.warn('Could not revoke the installation token:', error),
+      );
+    }
   },
 } satisfies ExportedHandler<Env>;
