@@ -1,0 +1,24 @@
+{
+  "name": "renovate-trigger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker that dispatches the Renovate workflow every hour.",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "types": "wrangler types --env-interface Env worker-configuration.d.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "pnpm typecheck && wrangler deploy --dry-run --outdir dist",
+    "lint": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "universal-github-app-jwt": "2.2.2"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "wrangler": "4.173.1"
+  }
+}

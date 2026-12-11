@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "renovate-trigger",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // No HTTP endpoint: the Worker only runs on its cron.
+  "workers_dev": false,
+  "triggers": {
+    // Hourly, on the full hour (UTC).
+    "crons": ["0 * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "vars": {
+    "REPO": "Nasus20202/renovate",
+    "WORKFLOW": "renovate.yaml",
+    "REF": "main",
+  },
+  // Uploaded by .github/workflows/deploy-trigger.yaml:
+  //   APP_CLIENT_ID   - the Renovate GitHub App's client ID
+  //   APP_PRIVATE_KEY - its private key, converted to PKCS#8 (WebCrypto cannot read PKCS#1)
+  "secrets": {
+    "required": ["APP_CLIENT_ID", "APP_PRIVATE_KEY"],
+  },
+}
