@@ -1,0 +1,7 @@
+# Dependency build scripts must be approved explicitly (anything else fails the install).
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+# Renovate already waits before proposing new releases (minimumReleaseAge in default.json).
+minimumReleaseAge: 0

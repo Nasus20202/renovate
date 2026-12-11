@@ -2,7 +2,8 @@ name: Renovate
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # Fallback only; the hourly run is dispatched by the Worker in trigger/.
+    - cron: "30 */6 * * *"
   workflow_dispatch:
     inputs:
       logLevel:

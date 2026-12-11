@@ -1,0 +1,92 @@
+name: Deploy trigger Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - trigger/**
+      - .github/workflows/deploy-trigger.yaml
+  # Builds without deploying, so Renovate's dependency PRs are checked before automerge.
+  pull_request:
+    paths:
+      - trigger/**
+      - .github/workflows/deploy-trigger.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two deploys at once, and never cancel one halfway through.
+concurrency:
+  group: deploy-trigger-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: trigger
+
+jobs:
+  deploy:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          package_json_file: trigger/package.json
+
+      - name: Install Node and cache the pnpm store
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: trigger/.node-version
+          cache: pnpm
+          cache-dependency-path: trigger/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        if: github.event_name == 'pull_request'
+        run: pnpm run lint
+
+      - name: Check generated types are up to date
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm run types
+          git diff --exit-code -- worker-configuration.d.ts
+
+      - name: Typecheck and build (dry run)
+        if: github.event_name == 'pull_request'
+        run: pnpm run check
+
+      # GitHub issues PKCS#1 keys; the Worker's WebCrypto only reads PKCS#8.
+      - name: Convert app private key to PKCS#8
+        if: github.event_name != 'pull_request'
+        env:
+          KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+        run: |
+          {
+            echo 'APP_PRIVATE_KEY<<EOF_KEY'
+            openssl pkcs8 -topk8 -nocrypt <<< "$KEY"
+            echo 'EOF_KEY'
+          } >> "$GITHUB_ENV"
+
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: trigger
+          packageManager: pnpm
+          secrets: |
+            APP_CLIENT_ID
+            APP_PRIVATE_KEY
+          command: deploy
+        env:
+          APP_CLIENT_ID: ${{ secrets.RENOVATE_APP_CLIENT_ID }}

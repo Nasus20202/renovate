@@ -14,6 +14,16 @@
     {
       "matchManagers": ["github-actions"],
       "groupName": "github actions"
+    },
+    {
+      "description": "Regenerate the trigger Worker's types when wrangler (and its runtime types) changes",
+      "matchFileNames": ["trigger/package.json"],
+      "matchPackageNames": ["wrangler"],
+      "postUpgradeTasks": {
+        "commands": ["pnpm --dir trigger install --frozen-lockfile", "pnpm --dir trigger run types"],
+        "fileFilters": ["trigger/worker-configuration.d.ts"],
+        "executionMode": "branch"
+      }
     }
   ],
   "customManagers": [
