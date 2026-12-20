@@ -1,0 +1,66 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>Nasus20202/renovate"],
+  "timezone": "Europe/Warsaw",
+  "labels": ["version-update"],
+  "dependencyDashboardTitle": "Version Updates Dashboard",
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "commitMessagePrefix": "chore:",
+  "semanticCommits": "enabled",
+  "dependencyDashboard": true,
+  "automergeType": "pr",
+  "automergeStrategy": "rebase",
+  "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
+  "separateMajorMinor": true,
+  "separateMultipleMajor": true,
+  "additionalBranchPrefix": "{{packageFile}}/",
+  "commitMessageSuffix": "in {{packageFile}}",
+  "ignorePaths": ["**/.argocd-state/**"],
+  "reviewers": ["Nasus20202"],
+  "kubernetes": {
+    "managerFilePatterns": ["/.+\\.ya?ml$/"]
+  },
+  "argocd": {
+    "managerFilePatterns": ["/.+\\.ya?ml$/"]
+  },
+  "helm-values": {
+    "managerFilePatterns": ["/(^|/)[^/]*values[^/]*\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Debian release of CNPG images: ordered by Renovate's Debian release data. A new release changes glibc, which can require a reindex, so review it by hand and check that CNPG publishes the tag. The digest is pinned again by the next run.",
+      "matchDepTypes": ["cnpg-debian"],
+      "versioning": "debian",
+      "pinDigests": false,
+      "automerge": false,
+      "branchTopic": "cnpg-debian-{{{newValue}}}",
+      "commitMessageTopic": "Debian release of {{{depName}}}"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Update CNPG imageName tags in YAML files",
+      "customType": "regex",
+      "managerFilePatterns": ["/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "imageName:\\s*(?<depName>[^\\s:@]+):(?<currentValue>[\\w.-]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ],
+      "autoReplaceStringTemplate": "imageName: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "Update the Debian release in CNPG imageName tags like 19.0-standard-trixie",
+      "customType": "regex",
+      "managerFilePatterns": ["/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "imageName:\\s*(?<depName>[^\\s:@]+:[\\w.]+-(?:minimal|standard|system))-(?<currentValue>[a-z]+)(?:@sha256:[a-f0-9]+)?"
+      ],
+      "autoReplaceStringTemplate": "imageName: {{{depName}}}-{{{newValue}}}",
+      "depTypeTemplate": "cnpg-debian",
+      "packageNameTemplate": "debian",
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

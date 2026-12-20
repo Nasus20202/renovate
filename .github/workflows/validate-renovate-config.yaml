@@ -30,6 +30,9 @@ jobs:
       - name: Validate default.json
         run: npx --yes -p renovate@${{ steps.runner.outputs.version }} renovate-config-validator default.json
 
+      - name: Validate argocd.json
+        run: npx --yes -p renovate@${{ steps.runner.outputs.version }} renovate-config-validator --no-global argocd.json
+
       - name: Validate renovate.json
         run: npx --yes -p renovate@${{ steps.runner.outputs.version }} renovate-config-validator renovate.json
 
