@@ -50,11 +50,11 @@ jobs:
           sudo chmod -R 777 /tmp/renovate
 
       - name: Self-hosted Renovate
-        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           configurationFile: renovate.config.js
           token: ${{ steps.get_token.outputs.token }}
-          renovate-version: 45.32.5
+          renovate-version: 45.44.5
         env:
           RENOVATE_CACHE_DIR: /tmp/renovate/cache
           RENOVATE_GHCR_USERNAME: ${{ vars.RENOVATE_GHCR_USERNAME }}
